@@ -12,3 +12,9 @@ Stok dan peminjaman alat bengkel perlu dicatat dengan rapi.
 
 ## Teknologi
 Flutter, Dart, Provider, SQLite (sqflite)
+## Fitur
+- Katalog alat bengkel
+- Tambah, ubah, dan hapus data alat
+- Filter data alat
+- Pencatatan peminjaman
+- Data tersimpan di SQLite
