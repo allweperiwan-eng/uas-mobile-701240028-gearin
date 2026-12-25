@@ -35,6 +35,7 @@ class GearProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Stok tersedia = total stok dikurangi yang masih dipinjam
   int availableStock(GearProduct product) {
     final rented = _rentals
         .where((rental) => rental.productId == product.id && !rental.isReturned)
