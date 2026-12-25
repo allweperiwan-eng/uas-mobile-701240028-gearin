@@ -25,3 +25,9 @@ Flutter, Dart, Provider, SQLite (sqflite)
 <img src="screenshots/4.jpeg" width="200">
 <img src="screenshots/5.jpeg" width="200">
 <img src="screenshots/6.jpeg" width="200">
+
+## Cara Menjalankan
+1. Clone repositori ini
+2. Jalankan `flutter pub get`
+3. Hubungkan HP Android atau buka emulator
+4. Jalankan `flutter run`
