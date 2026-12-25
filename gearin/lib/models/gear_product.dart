@@ -1,3 +1,4 @@
+// Data satu alat: nama, kategori, harga, dan stok
 class GearProduct {
   const GearProduct({
     this.id,
@@ -15,6 +16,7 @@ class GearProduct {
   final int pricePerDay;
   final int totalStock;
 
+  // Mengubah data dari database menjadi objek alat
   factory GearProduct.fromMap(Map<String, Object?> map) {
     return GearProduct(
       id: map['id'] as int?,
@@ -26,6 +28,7 @@ class GearProduct {
     );
   }
 
+  // Mengubah objek alat menjadi data yang bisa disimpan ke database
   Map<String, Object?> toMap() {
     return {
       'name': name,
