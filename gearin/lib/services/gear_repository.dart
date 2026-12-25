@@ -94,6 +94,7 @@ class SqliteGearRepository implements GearRepository {
     return product.id!;
   }
 
+  // Alat yang masih dipinjam tidak boleh dihapus
   @override
   Future<void> deleteProduct(int id) async {
     final connection = await database;
