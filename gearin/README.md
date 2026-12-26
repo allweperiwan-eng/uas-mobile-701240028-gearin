@@ -31,3 +31,6 @@ Flutter, Dart, Provider, SQLite (sqflite)
 2. Jalankan `flutter pub get`
 3. Hubungkan HP Android atau buka emulator
 4. Jalankan `flutter run`
+
+## Unduh APK
+[Download GEARIN v1.0.0](https://github.com/allweperiwan-eng/uas-mobile-701240028-gearin/releases/download/v1.0.0/GEARIN_701240028_v1.0.0.apk)
