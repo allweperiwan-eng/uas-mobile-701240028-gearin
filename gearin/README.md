@@ -34,3 +34,8 @@ Flutter, Dart, Provider, SQLite (sqflite)
 
 ## Unduh APK
 [Download GEARIN v1.0.0](https://github.com/allweperiwan-eng/uas-mobile-701240028-gearin/releases/download/v1.0.0/GEARIN_701240028_v1.0.0.apk)
+## Sumber Paket
+- [provider](https://pub.dev/packages/provider)
+- [sqflite](https://pub.dev/packages/sqflite)
+- [path](https://pub.dev/packages/path)
+- Ikon: Material Icons bawaan Flutter
