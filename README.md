@@ -28,6 +28,9 @@ Flutter, Dart, Provider, SQLite (sqflite)
 <img src="screenshots/5.jpeg" width="200">
 <img src="screenshots/6.jpeg" width="200">
 
+## Video Demo
+[Tonton video demo GEARIN](https://drive.google.com/drive/folders/1r_DWwXPqA_-F2k5tm5apX7BPN7rr9lYK)
+
 ## Cara Menjalankan
 1. Clone repositori ini
 2. Jalankan `flutter pub get`
