@@ -2,7 +2,8 @@
     <application
         android:label="GEARIN"
         android:name="${applicationName}"
-        android:icon="@drawable/gearin_launcher">
+        android:icon="@drawable/gearin_launcher"
+        android:allowBackup="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

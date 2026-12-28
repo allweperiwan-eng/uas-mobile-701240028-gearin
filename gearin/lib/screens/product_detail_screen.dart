@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/gear_product.dart';
+import '../providers/admin_auth_provider.dart';
 import '../providers/gear_provider.dart';
 import '../utils/formatters.dart';
 import 'product_form_screen.dart';
@@ -16,6 +17,7 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<GearProvider>(
       builder: (context, gear, child) {
+        final isAdmin = context.watch<AdminAuthProvider>().isAuthenticated;
         final currentProduct = gear.products.firstWhere(
           (item) => item.id == product.id,
           orElse: () => product,
@@ -25,47 +27,55 @@ class ProductDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Detail alat'),
-            actions: [
-              IconButton(
-                tooltip: 'Ubah alat',
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => ProductFormScreen(product: currentProduct),
-                  ),
-                ),
-                icon: const Icon(Icons.edit_outlined),
-              ),
-              IconButton(
-                tooltip: 'Hapus alat',
-                onPressed: () => _confirmDelete(context, gear, currentProduct),
-                icon: const Icon(Icons.delete_outline),
-              ),
-            ],
-          ),
-          bottomNavigationBar: SafeArea(
-            minimum: const EdgeInsets.all(20),
-            child: FilledButton.icon(
-              onPressed: availableStock == 0
-                  ? null
-                  : () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => RentalFormScreen(
-                          product: currentProduct,
-                          availableStock: availableStock,
+            actions: isAdmin
+                ? [
+                    IconButton(
+                      tooltip: 'Ubah alat',
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ProductFormScreen(product: currentProduct),
                         ),
                       ),
+                      icon: const Icon(Icons.edit_outlined),
                     ),
-              icon: const Icon(Icons.assignment_outlined),
-              label: Text(
-                availableStock > 0 ? 'Catat peminjaman' : 'Stok sedang habis',
-              ),
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-            ),
+                    IconButton(
+                      tooltip: 'Hapus alat',
+                      onPressed: () =>
+                          _confirmDelete(context, gear, currentProduct),
+                      icon: const Icon(Icons.delete_outline),
+                    ),
+                  ]
+                : null,
           ),
+          bottomNavigationBar: isAdmin
+              ? SafeArea(
+                  minimum: const EdgeInsets.all(20),
+                  child: FilledButton.icon(
+                    onPressed: availableStock == 0
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute<void>(
+                              builder: (_) => RentalFormScreen(
+                                product: currentProduct,
+                                availableStock: availableStock,
+                              ),
+                            ),
+                          ),
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: Text(
+                      availableStock > 0
+                          ? 'Catat peminjaman'
+                          : 'Stok sedang habis',
+                    ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                    ),
+                  ),
+                )
+              : null,
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
             children: [
@@ -136,6 +146,8 @@ class ProductDetailScreen extends StatelessWidget {
     GearProvider gear,
     GearProduct product,
   ) async {
+    final auth = context.read<AdminAuthProvider>();
+    if (!auth.isAuthenticated) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -153,7 +165,9 @@ class ProductDetailScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true || product.id == null) return;
+    if (confirmed != true || product.id == null || !auth.isAuthenticated) {
+      return;
+    }
     try {
       await gear.deleteProduct(product.id!);
       if (context.mounted) Navigator.pop(context);

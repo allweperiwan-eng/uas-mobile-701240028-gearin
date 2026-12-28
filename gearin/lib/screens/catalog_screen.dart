@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/gear_product.dart';
+import '../providers/admin_auth_provider.dart';
 import '../providers/gear_provider.dart';
 import '../widgets/product_card.dart';
+import '../widgets/admin_access_action.dart';
 import 'product_detail_screen.dart';
 import 'product_form_screen.dart';
 
@@ -27,6 +29,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = context.watch<AdminAuthProvider>().isAuthenticated;
     return Consumer<GearProvider>(
       builder: (context, gear, child) {
         final categories = [
@@ -50,6 +53,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
               style: TextStyle(fontWeight: FontWeight.w900),
             ),
             actions: [
+              const AdminAccessAction(),
               IconButton(
                 tooltip: 'Muat ulang katalog',
                 onPressed: gear.load,
@@ -57,17 +61,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => const ProductFormScreen(),
-              ),
-            ),
-            icon: const Icon(Icons.add),
-            label: const Text('Tambah alat'),
-          ),
-          body: _buildBody(gear, categories, visibleProducts),
+          floatingActionButton: isAdmin
+              ? FloatingActionButton.extended(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProductFormScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah alat'),
+                )
+              : null,
+          body: _buildBody(gear, categories, visibleProducts, isAdmin),
         );
       },
     );
@@ -77,6 +83,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     GearProvider gear,
     List<String> categories,
     List<GearProduct> visibleProducts,
+    bool isAdmin,
   ) {
     if (gear.isLoading && gear.products.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -87,7 +94,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     return Column(
       children: [
-        const _CatalogBanner(),
+        _CatalogBanner(isAdmin: isAdmin),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 2, 20, 14),
           child: TextField(
@@ -187,7 +194,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
 }
 
 class _CatalogBanner extends StatelessWidget {
-  const _CatalogBanner();
+  const _CatalogBanner({required this.isAdmin});
+
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -199,10 +208,10 @@ class _CatalogBanner extends StatelessWidget {
         color: const Color(0xFF202923),
         borderRadius: BorderRadius.circular(18),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const Text(
             'ONE STOP FOR YOUR GEAR',
             style: TextStyle(
               color: Color(0xFFC9EF55),
@@ -210,8 +219,8 @@ class _CatalogBanner extends StatelessWidget {
               fontSize: 10,
             ),
           ),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          const Text(
             'Butuh alat? Sewa di GEARIN.',
             style: TextStyle(
               color: Colors.white,
@@ -219,9 +228,11 @@ class _CatalogBanner extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-          SizedBox(height: 5),
+          const SizedBox(height: 5),
           Text(
-            'Pilih alat, catat peminjaman, pantau pengembaliannya.',
+            isAdmin
+                ? 'Kelola alat, catat peminjaman, pantau pengembaliannya.'
+                : 'Jelajahi katalog alat dan lihat stok yang tersedia.',
             style: TextStyle(color: Colors.white70),
           ),
         ],

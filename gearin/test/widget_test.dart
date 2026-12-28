@@ -12,7 +12,9 @@ import 'package:provider/provider.dart';
 import 'package:gearin/main.dart';
 import 'package:gearin/models/gear_product.dart';
 import 'package:gearin/models/rental_record.dart';
+import 'package:gearin/providers/admin_auth_provider.dart';
 import 'package:gearin/providers/gear_provider.dart';
+import 'package:gearin/services/admin_pin_store.dart';
 import 'package:gearin/services/gear_repository.dart';
 
 void main() {
@@ -30,6 +32,61 @@ void main() {
 
     expect(find.text('Kompresor'), findsOneWidget);
     expect(find.text('Toolkit Set Lengkap'), findsNothing);
+  });
+
+  testWidgets('guest can browse but needs admin PIN to manage gear', (
+    tester,
+  ) async {
+    final provider = await _createProvider();
+    final auth = await _createAuthProvider();
+    addTearDown(provider.dispose);
+    addTearDown(auth.dispose);
+    await _pumpGearin(tester, provider, auth: auth);
+
+    expect(find.text('Katalog alat'), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.text('Peminjaman'), findsNothing);
+
+    await tester.tap(find.text('Toolkit Set Lengkap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Detail alat'), findsOneWidget);
+    expect(find.byTooltip('Ubah alat'), findsNothing);
+    expect(find.byTooltip('Hapus alat'), findsNothing);
+    expect(find.text('Catat peminjaman'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Login admin'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buat PIN admin'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), '123456');
+    await tester.enterText(find.byType(TextFormField).at(1), '123456');
+    await tester.tap(find.text('Simpan PIN'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.text('Peminjaman'), findsOneWidget);
+    expect(find.byTooltip('Keluar dari admin'), findsOneWidget);
+  });
+
+  testWidgets('admin login rejects an incorrect PIN', (tester) async {
+    final provider = await _createProvider();
+    final auth = await _createAuthProvider();
+    await auth.setupPin('123456');
+    auth.logout();
+    addTearDown(provider.dispose);
+    addTearDown(auth.dispose);
+    await _pumpGearin(tester, provider, auth: auth);
+
+    await tester.tap(find.byTooltip('Login admin'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '000000');
+    await tester.tap(find.text('Masuk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PIN admin tidak sesuai.'), findsOneWidget);
+    expect(find.text('Peminjaman'), findsNothing);
   });
 
   testWidgets('validates required fields on product form', (tester) async {
@@ -63,10 +120,14 @@ void main() {
     await tester.tap(find.text('Simpan alat'));
     await tester.pumpAndSettle();
 
-    expect(provider.products.any((product) => product.name == 'Kunci Inggris'), isTrue);
+    expect(
+      provider.products.any((product) => product.name == 'Kunci Inggris'),
+      isTrue,
+    );
     await tester.drag(
       find.byWidgetPredicate(
-        (widget) => widget is ListView && widget.scrollDirection == Axis.vertical,
+        (widget) =>
+            widget is ListView && widget.scrollDirection == Axis.vertical,
       ),
       const Offset(0, -300),
     );
@@ -132,11 +193,44 @@ Future<GearProvider> _createProvider() async {
   return provider;
 }
 
-Future<void> _pumpGearin(WidgetTester tester, GearProvider provider) async {
+Future<AdminAuthProvider> _createAuthProvider() async {
+  final auth = AdminAuthProvider(pinStore: _FakeAdminPinStore());
+  await auth.initialize();
+  return auth;
+}
+
+Future<void> _pumpGearin(
+  WidgetTester tester,
+  GearProvider provider, {
+  AdminAuthProvider? auth,
+}) async {
+  final adminAuth = auth ?? await _createAuthProvider();
+  if (auth == null) await adminAuth.setupPin('123456');
   await tester.pumpWidget(
-    ChangeNotifierProvider.value(value: provider, child: const GearinApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: provider),
+        ChangeNotifierProvider.value(value: adminAuth),
+      ],
+      child: const GearinApp(),
+    ),
   );
   await tester.pumpAndSettle();
+}
+
+class _FakeAdminPinStore implements AdminPinStore {
+  String? _pin;
+
+  @override
+  Future<bool> hasPin() async => _pin != null;
+
+  @override
+  Future<void> savePin(String pin) async {
+    _pin = pin;
+  }
+
+  @override
+  Future<bool> verifyPin(String pin) async => _pin == pin;
 }
 
 class _FakeGearRepository implements GearRepository {

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/gear_product.dart';
+import '../providers/admin_auth_provider.dart';
 import '../providers/gear_provider.dart';
 import '../utils/formatters.dart';
+import '../widgets/admin_required_view.dart';
 
 class RentalFormScreen extends StatefulWidget {
   const RentalFormScreen({
@@ -35,6 +37,9 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!context.watch<AdminAuthProvider>().isAuthenticated) {
+      return const AdminRequiredView(title: 'Catat peminjaman');
+    }
     final gear = context.watch<GearProvider>();
     final currentStock = gear.availableStock(widget.product);
     return Scaffold(
@@ -128,6 +133,7 @@ class _RentalFormScreenState extends State<RentalFormScreen> {
   }
 
   Future<void> _submit() async {
+    if (!context.read<AdminAuthProvider>().isAuthenticated) return;
     if (!_formKey.currentState!.validate()) return;
     try {
       await context.read<GearProvider>().createRental(

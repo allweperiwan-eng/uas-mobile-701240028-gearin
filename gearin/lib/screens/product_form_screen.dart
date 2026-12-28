@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/gear_product.dart';
+import '../providers/admin_auth_provider.dart';
 import '../providers/gear_provider.dart';
+import '../widgets/admin_required_view.dart';
 
 class ProductFormScreen extends StatefulWidget {
   const ProductFormScreen({super.key, this.product});
@@ -57,6 +59,9 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!context.watch<AdminAuthProvider>().isAuthenticated) {
+      return const AdminRequiredView(title: 'Kelola alat');
+    }
     final gear = context.watch<GearProvider>();
     return Scaffold(
       appBar: AppBar(
@@ -162,6 +167,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   }
 
   Future<void> _save() async {
+    if (!context.read<AdminAuthProvider>().isAuthenticated) return;
     if (!_formKey.currentState!.validate()) return;
     final product = GearProduct(
       id: widget.product?.id,
