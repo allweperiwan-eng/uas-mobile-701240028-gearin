@@ -39,6 +39,7 @@ class GearProduct {
     };
   }
 
+  // Membuat salinan objek alat dengan data yang diubah
   GearProduct copyWith({
     int? id,
     String? name,
